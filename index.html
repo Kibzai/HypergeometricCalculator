@@ -1,0 +1,2087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0a0c10">
+    <title>Hypergeometric Lab — Magic Probability Calculator</title>
+    <style>
+        :root {
+            --bg: #0a0c10;
+            --bg-alt: #11151a;
+            --card: rgba(17, 21, 26, 0.8);
+            --panel: #11151a;
+            --panel2: #161b22;
+            --panel3: #0d1117;
+            --border: #1f2a33;
+            --text: #e6edf3;
+            --muted: #8899aa;
+            --muted2: #5c6b7a;
+            --yellow: #ffbe0b;
+            --orange: #fb5607;
+            --pink: #ff006e;
+            --purple: #8338ec;
+            --blue: #3a86ff;
+            --green: #10f9bb;
+            --accent: var(--blue);
+            --accent2: var(--pink);
+            --result: var(--green);
+            --highlight: var(--yellow);
+            --glow-green: rgba(16, 249, 187, 0.35);
+            --glow-pink: rgba(255, 0, 110, 0.35);
+            --glow-blue: rgba(58, 134, 255, 0.35);
+            --glow-orange: rgba(251, 86, 7, 0.35);
+            --glow-purple: rgba(131, 56, 236, 0.35);
+            --glow-yellow: rgba(255, 190, 11, 0.35);
+            --shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+            --shadow-hover: 0 25px 60px rgba(0, 0, 0, 0.55);
+            --radius: 0;
+            --transition: 0.25s ease;
+            --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+            --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+        * {
+            box-sizing: border-box;
+        }
+        html, body {
+            margin: 0;
+            min-height: 100%;
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--sans);
+        }
+        body {
+            line-height: 1.45;
+        }
+        button, input, select {
+            font: inherit;
+        }
+        button {
+            cursor: pointer;
+        }
+        button:focus-visible, input:focus-visible, select:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+        ::selection {
+            background: var(--glow-pink);
+            color: var(--text);
+        }
+        .app {
+            display: grid;
+            grid-template-columns: 270px 1fr;
+            min-height: 100vh;
+        }
+        .sidebar {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            border-right: 1px solid var(--border);
+            padding: 24px 18px;
+            background: rgba(10, 12, 16, 0.9);
+            backdrop-filter: blur(18px);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .brand {
+            padding: 6px 10px 20px;
+        }
+        .brand-kicker {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: .18em;
+            color: var(--pink);
+            font-weight: 800;
+        }
+        .brand h1 {
+            font-size: 24px;
+            line-height: 1;
+            margin: 7px 0 8px;
+            color: var(--text);
+        }
+        .brand p {
+            font-size: 12px;
+            color: var(--muted);
+            margin: 0;
+        }
+        .nav {
+            display: grid;
+            gap: 7px;
+        }
+        .nav button {
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--muted);
+            text-align: left;
+            padding: 11px 12px;
+            border-radius: var(--radius);
+            transition: var(--transition);
+        }
+        .nav button:hover {
+            background: var(--panel);
+            color: var(--text);
+            border-color: var(--border);
+        }
+        .nav button.active {
+            background: var(--panel2);
+            border-color: var(--border);
+            color: var(--green);
+            box-shadow: inset 3px 0 0 var(--pink);
+        }
+        .side-footer {
+            margin-top: auto;
+            color: var(--muted2);
+            font-size: 11px;
+            padding: 10px;
+        }
+        .main {
+            padding: 26px;
+            max-width: 1600px;
+            width: 100%;
+            margin: auto;
+        }
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+        }
+        .topbar h2 {
+            font-size: 16px;
+            margin: 0;
+            color: var(--muted);
+            font-weight: 500;
+        }
+        .top-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .btn {
+            border: 1px solid var(--border);
+            background: var(--panel);
+            color: var(--text);
+            padding: 9px 12px;
+            border-radius: var(--radius);
+            transition: var(--transition);
+        }
+        .btn:hover {
+            background: var(--panel2);
+            border-color: var(--yellow);
+            color: var(--yellow);
+            box-shadow: 0 0 15px var(--glow-yellow);
+        }
+        .btn.primary {
+            background: var(--blue);
+            border-color: var(--blue);
+            color: #0a0c10;
+            font-weight: 800;
+        }
+        .btn.primary:hover {
+            background: var(--green);
+            border-color: var(--green);
+            color: #0a0c10;
+            box-shadow: 0 0 20px var(--glow-green);
+        }
+        .btn.small {
+            padding: 7px 9px;
+            font-size: 12px;
+        }
+        .btn.reset-btn {
+            background: var(--yellow);
+            border-color: var(--yellow);
+            color: #0a0c10;
+            font-weight: 800;
+            box-shadow: 0 0 15px var(--glow-yellow);
+        }
+        .btn.reset-btn:hover {
+            background: #ffd54a;
+            border-color: #ffd54a;
+            box-shadow: 0 0 25px var(--glow-yellow);
+        }
+        .btn.random-btn {
+            background: linear-gradient(135deg, #ff006e, #8338ec);
+            color: #fff;
+            border: none;
+            font-weight: 800;
+            padding: 9px 14px;
+            font-size: 13px;
+            letter-spacing: .05em;
+            box-shadow: 0 0 15px rgba(255, 0, 110, 0.4);
+            transition: all 0.2s ease;
+        }
+        .btn.random-btn:hover {
+            background: linear-gradient(135deg, #ff4d94, #a04eff);
+            box-shadow: 0 0 25px rgba(255, 0, 110, 0.8);
+            transform: translateY(-1px);
+        }
+        .segmented {
+            display: flex;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 3px;
+        }
+        .segmented button {
+            border: 0;
+            background: transparent;
+            color: var(--muted);
+            padding: 7px 10px;
+            border-radius: var(--radius);
+            transition: var(--transition);
+        }
+        .segmented button.active {
+            background: var(--panel2);
+            color: var(--green);
+            box-shadow: inset 0 0 0 1px var(--border);
+        }
+        .hero {
+            display: grid;
+            grid-template-columns: 1.1fr .9fr;
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+        .card:hover {
+            box-shadow: var(--shadow-hover);
+            border-color: rgba(58, 134, 255, 0.5);
+            transition: var(--transition);
+        }
+        .question {
+            padding: 28px;
+        }
+        .eyebrow {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: .17em;
+            color: var(--pink);
+            font-weight: 800;
+        }
+        .question h3 {
+            font-size: 33px;
+            line-height: 1.08;
+            margin: 8px 0 8px;
+            max-width: 750px;
+            color: var(--text);
+        }
+        .question p {
+            color: var(--muted);
+            margin: 0;
+            max-width: 700px;
+            font-size: 14px;
+        }
+        .quick-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 9px;
+            margin-top: 22px;
+        }
+        .quick {
+            border: 1px solid var(--border);
+            background: var(--panel);
+            padding: 14px;
+            border-radius: var(--radius);
+            text-align: left;
+            color: var(--text);
+            transition: var(--transition);
+        }
+        .quick:hover {
+            border-color: var(--purple);
+            background: var(--panel2);
+            box-shadow: 0 0 15px var(--glow-purple);
+        }
+        .quick strong {
+            display: block;
+            font-size: 13px;
+            color: var(--blue);
+        }
+        .quick span {
+            display: block;
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+        .result {
+            padding: 28px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 245px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+        }
+        .result-label {
+            color: var(--muted);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .12em;
+        }
+        .result-value {
+            font-size: 64px;
+            line-height: 1;
+            font-weight: 850;
+            letter-spacing: -.04em;
+            margin: 12px 0;
+            color: var(--green);
+            text-shadow: 0 0 30px var(--glow-green);
+        }
+        .result-context {
+            color: var(--muted);
+            font-size: 12px;
+        }
+        .result-delta {
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--yellow);
+            margin-top: 8px;
+        }
+        .workspace {
+            display: grid;
+            grid-template-columns: 340px minmax(0, 1fr);
+            gap: 18px;
+            min-width: 0;
+        }
+        .controls {
+            padding: 20px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            min-width: 0;
+        }
+        .controls h4, .section-head h4 {
+            margin: 0;
+            font-size: 14px;
+            color: var(--text);
+            font-weight: 600;
+        }
+        .section-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .field {
+            margin-bottom: 15px;
+        }
+        .field label {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 7px;
+        }
+        .field label span:last-child {
+            color: var(--blue);
+            font-family: var(--mono);
+            font-weight: 600;
+        }
+        .input-row {
+            display: flex;
+            gap: 8px;
+        }
+        .input-row input,
+        .field select {
+            width: 100%;
+            background: var(--panel3);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 10px 11px;
+            transition: var(--transition);
+        }
+        .input-row input:focus,
+        .field select:focus {
+            border-color: var(--pink);
+            outline: none;
+            box-shadow: 0 0 10px var(--glow-pink);
+        }
+        .stepper {
+            display: grid;
+            grid-template-columns: 38px 1fr 38px;
+        }
+        .stepper button {
+            border: 1px solid var(--border);
+            background: var(--panel2);
+            color: var(--text);
+            border-radius: var(--radius);
+            transition: var(--transition);
+        }
+        .stepper button:hover {
+            border-color: var(--purple);
+            color: var(--purple);
+        }
+        .stepper button:first-child {
+            border-radius: var(--radius) 0 0 var(--radius);
+        }
+        .stepper button:last-child {
+            border-radius: 0 var(--radius) var(--radius) 0;
+        }
+        .stepper input {
+            border-left: 0;
+            border-right: 0;
+            border-radius: 0;
+            text-align: center;
+            background: var(--panel3);
+            color: var(--text);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+        .range {
+            width: 100%;
+            accent-color: var(--green);
+        }
+        .tabs {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+        .tab {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            color: var(--muted);
+            padding: 8px 10px;
+            font-size: 12px;
+            transition: var(--transition);
+        }
+        .tab.active {
+            color: var(--green);
+            border-color: var(--pink);
+            background: var(--panel2);
+            box-shadow: 0 0 10px var(--glow-pink);
+        }
+        .results {
+            display: grid;
+            gap: 18px;
+            min-width: 0;
+        }
+        .chart-card {
+            padding: 20px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            min-width: 0;
+        }
+        .svg-wrap {
+            width: 100%;
+            overflow: visible;
+        }
+        svg {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+        .gridline {
+            stroke: #1a222d;
+            stroke-width: 1;
+        }
+        .axis {
+            stroke: var(--border);
+            stroke-width: 1;
+        }
+        .bar {
+            fill: rgba(58, 134, 255, 0.55);
+            opacity: .8;
+            transition: var(--transition);
+        }
+        .bar.active {
+            fill: var(--pink);
+            opacity: 1;
+            filter: drop-shadow(0 0 8px var(--glow-pink));
+        }
+        .axis-text {
+            fill: var(--muted);
+            font-size: 11px;
+        }
+        .tooltip {
+            fill: var(--text);
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .kpis {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        .kpi {
+            background: var(--panel3);
+            border: 1px solid var(--border);
+            padding: 14px;
+            border-radius: var(--radius);
+        }
+        .kpi span {
+            font-size: 11px;
+            color: var(--muted);
+        }
+        .kpi strong {
+            display: block;
+            font-family: var(--mono);
+            font-size: 16px;
+            margin-top: 5px;
+            color: var(--blue);
+        }
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+        .table th,
+        .table td {
+            padding: 10px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+        }
+        .table th {
+            color: var(--muted);
+            font-weight: 600;
+        }
+        .table td.num {
+            text-align: right;
+            font-family: var(--mono);
+        }
+        .table tr.highlight {
+            background: rgba(255, 0, 110, 0.06);
+            border-left: 3px solid var(--pink);
+        }
+        .compare-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+        .compare-card {
+            border: 1px solid var(--border);
+            background: var(--panel3);
+            border-radius: var(--radius);
+            padding: 14px;
+            transition: var(--transition);
+        }
+        .compare-card:hover {
+            border-color: var(--purple);
+            box-shadow: 0 0 15px var(--glow-purple);
+        }
+        .compare-card h5 {
+            margin: 0 0 8px;
+            font-size: 12px;
+            color: var(--muted);
+            font-weight: 500;
+        }
+        .compare-card strong {
+            font-family: var(--mono);
+            font-size: 22px;
+            color: var(--green);
+        }
+        .compare-card p {
+            margin: 5px 0 0;
+            color: var(--muted);
+            font-size: 11px;
+        }
+        .disclosure {
+            border: 1px solid var(--border);
+            background: var(--panel3);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+        .disclosure summary {
+            cursor: pointer;
+            padding: 12px 14px;
+            color: var(--muted);
+            font-size: 12px;
+            transition: var(--transition);
+        }
+        .disclosure summary:hover {
+            color: var(--pink);
+        }
+        .disclosure-body {
+            padding: 0 14px 14px;
+        }
+        .codebox {
+            background: #080a0e;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 12px;
+            font-family: var(--mono);
+            font-size: 12px;
+            overflow: auto;
+            color: #c9d4e5;
+        }
+        .notice {
+            padding: 11px 13px;
+            border-radius: var(--radius);
+            background: rgba(255, 190, 11, 0.05);
+            border: 1px solid rgba(255, 190, 11, 0.2);
+            color: var(--yellow);
+            font-size: 12px;
+        }
+        .error {
+            padding: 11px 13px;
+            border-radius: var(--radius);
+            background: rgba(255, 0, 110, 0.05);
+            border: 1px solid rgba(255, 0, 110, 0.2);
+            color: var(--pink);
+            font-size: 12px;
+        }
+        .good {
+            color: var(--green);
+        }
+        .muted {
+            color: var(--muted);
+        }
+        .hidden {
+            display: none !important;
+        }
+        .timeline {
+            display: flex;
+            gap: 8px;
+            overflow: auto;
+            padding-bottom: 5px;
+        }
+        .timeline-item {
+            min-width: 115px;
+            border: 1px solid var(--border);
+            background: var(--panel3);
+            border-radius: var(--radius);
+            padding: 11px;
+            transition: var(--transition);
+        }
+        .timeline-item:hover {
+            border-color: var(--pink);
+            box-shadow: 0 0 10px var(--glow-pink);
+        }
+        .timeline-item .turn {
+            color: var(--muted);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: .1em;
+        }
+        .timeline-item strong {
+            display: block;
+            font-family: var(--mono);
+            font-size: 20px;
+            margin-top: 3px;
+            color: var(--green);
+        }
+        .timeline-item span {
+            font-size: 11px;
+            color: var(--muted);
+        }
+        .scenarios {
+            display: grid;
+            gap: 8px;
+        }
+        .scenario {
+            border: 1px solid var(--border);
+            background: var(--panel3);
+            border-radius: var(--radius);
+            padding: 11px;
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            align-items: center;
+            transition: var(--transition);
+        }
+        .scenario:hover {
+            border-color: var(--pink);
+            box-shadow: 0 0 10px var(--glow-pink);
+        }
+        .scenario small {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+        }
+        .scenario strong {
+            font-size: 12px;
+            color: var(--text);
+        }
+        .badge {
+            font-size: 10px;
+            padding: 4px 6px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            color: var(--muted);
+            font-weight: 500;
+        }
+        .category-row {
+            display: grid;
+            grid-template-columns: 1fr 80px 34px;
+            gap: 7px;
+            margin-bottom: 7px;
+        }
+        .category-row input {
+            width: 100%;
+            background: var(--panel3);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 9px;
+        }
+        .iconbtn {
+            border: 1px solid var(--border);
+            background: var(--panel3);
+            color: var(--muted);
+            border-radius: var(--radius);
+            padding: 6px 8px;
+            transition: var(--transition);
+        }
+        .iconbtn:hover {
+            border-color: var(--pink);
+            color: var(--pink);
+        }
+        .footer-note {
+            text-align: center;
+            color: var(--muted2);
+            font-size: 11px;
+            padding: 20px;
+        }
+
+        /* Animación de cambio de modo */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .mode-change {
+            animation: fadeInUp 0.4s ease;
+        }
+
+        /* Contenedor con scroll para timeline */
+        .timeline-chart-scroll {
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding-bottom: 4px;
+            max-width: 100%;
+            min-width: 0;
+            /* Scrollbar personalizado */
+            scrollbar-width: thin;
+            scrollbar-color: var(--border) var(--panel);
+        }
+        .timeline-chart-scroll::-webkit-scrollbar {
+            height: 8px;
+        }
+        .timeline-chart-scroll::-webkit-scrollbar-track {
+            background: var(--panel);
+        }
+        .timeline-chart-scroll::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+        .timeline-chart-scroll::-webkit-scrollbar-thumb:hover {
+            background: var(--pink);
+        }
+
+        /* Ocultar spinners nativos de inputs numéricos */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+
+        /* Zona de guardados al final */
+        .saved-section {
+            margin-top: 18px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+        .saved-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .saved-header h4 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--green);
+            text-shadow: 0 0 10px var(--glow-green);
+        }
+        .saved-list {
+            max-height: 25rem;
+            overflow-y: auto;
+            padding-right: 4px;
+            /* Scrollbar vertical personalizado */
+            scrollbar-width: thin;
+            scrollbar-color: var(--border) var(--panel);
+        }
+        .saved-list::-webkit-scrollbar {
+            width: 6px;
+        }
+        .saved-list::-webkit-scrollbar-track {
+            background: var(--panel);
+        }
+        .saved-list::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+        .saved-list::-webkit-scrollbar-thumb:hover {
+            background: var(--pink);
+        }
+        .case-result {
+            font-weight: 800;
+            font-size: 18px;
+            padding: 2px 8px;
+            border-radius: var(--radius);
+            display: inline-block;
+        }
+        .case-result.true {
+            color: var(--green);
+            text-shadow: 0 0 10px var(--glow-green);
+            background: rgba(16, 249, 187, 0.1);
+            border: 1px solid var(--green);
+        }
+        .case-result.false {
+            color: var(--pink);
+            text-shadow: 0 0 10px var(--glow-pink);
+            background: rgba(255, 0, 110, 0.1);
+            border: 1px solid var(--pink);
+        }
+
+        @media (max-width: 1100px) {
+            .app {
+                grid-template-columns: 220px 1fr;
+            }
+            .hero {
+                grid-template-columns: 1fr;
+            }
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+            .controls {
+                display: block;
+            }
+        }
+        @media (max-width: 760px) {
+            .app {
+                display: block;
+            }
+            .sidebar {
+                position: static;
+                height: auto;
+                border-right: 0;
+                border-bottom: 1px solid var(--border);
+                padding: 15px;
+                gap: 10px;
+            }
+            .brand {
+                padding: 4px 6px;
+            }
+            .nav {
+                display: flex;
+                overflow: auto;
+            }
+            .nav button {
+                white-space: nowrap;
+            }
+            .side-footer {
+                display: none;
+            }
+            .main {
+                padding: 14px;
+            }
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+            .question {
+                padding: 21px;
+            }
+            .question h3 {
+                font-size: 26px;
+            }
+            .quick-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .result {
+                min-height: 205px;
+                padding: 21px;
+            }
+            .result-value {
+                font-size: 48px;
+            }
+            .kpis {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .compare-grid {
+                grid-template-columns: 1fr;
+            }
+            .hero {
+                gap: 12px;
+            }
+            .workspace,
+            .results {
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-kicker">Probability Lab</div>
+                <h1>Hypergeometric</h1>
+                <p>Magic-first probability, entirely in your browser. No API calls, no data leaves your device.</p>
+            </div>
+            <nav class="nav" id="nav">
+                <button class="active" data-mode="lands">Lands</button>
+                <button data-mode="cards">Card Odds</button>
+                <button data-mode="timeline">Turn Timeline</button>
+                <button data-mode="optimize">Optimize</button>
+                <button data-mode="compare">Compare</button>
+                <button data-mode="custom">Probability Lab</button>
+            </nav>
+            <div class="side-footer">100% client-side · exact combinatorics · no backend</div>
+        </aside>
+
+        <main class="main">
+            <header class="topbar">
+                <h2 id="modeTitle">Magic · Land Calculator</h2>
+                <div class="top-actions">
+                    <div class="segmented" id="domainSwitch">
+                        <button class="active" data-domain="magic">Magic</button>
+                        <button data-domain="general">General</button>
+                    </div>
+                    <button class="btn small reset-btn" id="resetBtn">Reset</button>
+                </div>
+            </header>
+
+            <section class="hero" id="hero">
+                <div class="card question">
+                    <div class="eyebrow" id="questionEyebrow">MAGIC · LAND ODDS</div>
+                    <h3 id="questionTitle">How likely is your opening hand to contain enough lands?</h3>
+                    <p id="questionText">Set your deck size, land count, cards seen and target. Every result updates instantly as you type.</p>
+                    <div class="quick-grid">
+                        <button class="quick" data-preset="modern"><strong>60-card</strong><span>Standard / Modern-style preset</span></button>
+                        <button class="quick" data-preset="commander"><strong>Commander</strong><span>99-card deck · 7-card hand</span></button>
+                        <button class="quick" data-preset="limited"><strong>Limited</strong><span>40-card deck · 7-card hand</span></button>
+                        <button class="quick" data-preset="dandan"><strong>Dandân 80</strong><span>80-card deck · 7-card hand</span></button>
+                        <button class="quick" data-preset="dandan100"><strong>Dandân 100</strong><span>100-card deck · 7-card hand</span></button>
+                    </div>
+                </div>
+                <div class="card result">
+                    <div>
+                        <div class="result-label" id="resultLabel">Chance of 2+ lands</div>
+                        <div class="result-value" id="resultValue">—</div>
+                        <div class="result-context" id="resultContext">Configure the calculator to begin. Results appear instantly.</div>
+                        <div class="result-delta" id="resultDelta"></div>
+                    </div>
+                    <div class="muted" style="font-size:11px">Exact hypergeometric calculation · no simulation</div>
+                </div>
+            </section>
+
+            <div class="workspace">
+                <section class="card controls" id="controls"></section>
+                <section class="results">
+                    <section class="card chart-card">
+                        <div class="section-head">
+                            <h4>Probability distribution</h4>
+                            <span class="badge" id="modelBadge">Hypergeometric</span>
+                        </div>
+                        <div class="svg-wrap" id="distributionChart"></div>
+                    </section>
+
+                    <section class="card chart-card" id="timelineSection">
+                        <div class="section-head">
+                            <h4>Probability over turns</h4>
+                            <span class="badge">cards seen → probability</span>
+                        </div>
+                        <div class="timeline-chart-scroll" id="timelineChartScroll">
+                            <div class="svg-wrap" id="timelineChart"></div>
+                        </div>
+                        <div class="timeline timeline-chart-scroll" id="timelineCards"></div>
+                    </section>
+
+                    <section class="card chart-card" id="comparisonSection">
+                        <div class="section-head">
+                            <h4>What if?</h4>
+                            <span class="badge">nearby configurations</span>
+                        </div>
+                        <div class="compare-grid" id="whatIf"></div>
+                    </section>
+
+                    <section class="card chart-card" id="statsSection">
+                        <div class="section-head"><h4>Statistics</h4><span class="badge">distribution summary</span></div>
+                        <div class="kpis" id="stats"></div>
+                    </section>
+
+                    <section class="card chart-card" id="tableSection">
+                        <div class="section-head"><h4>Exact probabilities</h4><span class="badge">all possible outcomes</span></div>
+                        <div style="overflow:auto"><table class="table" id="probTable"></table></div>
+                    </section>
+
+                    <details class="disclosure" id="advancedSection">
+                        <summary>Mathematical details &amp; assumptions</summary>
+                        <div class="disclosure-body">
+                            <div class="notice" id="assumptions"></div>
+                            <div style="height:10px"></div>
+                            <div class="codebox" id="formula"></div>
+                        </div>
+                    </details>
+                </section>
+            </div>
+
+            <!-- Sección Lab al final -->
+            <section class="saved-section" id="savedSection">
+                <div class="saved-header">
+                    <h4>Lab</h4>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button class="btn small primary" id="saveBtn">Save scenario</button>
+                        <button class="btn small random-btn" id="randomBtn">Random</button>
+                        <button class="btn small" id="clearScenariosBtn">Clear scenarios</button>
+                        <button class="btn small" id="clearCasesBtn">Clear cases</button>
+                    </div>
+                </div>
+                <div id="savedList" class="saved-list"></div>
+                <div id="simResultDisplay" class="hidden" style="margin-top:8px;"></div>
+            </section>
+
+            <div class="footer-note">Hypergeometric Lab · exact combinatorics in JavaScript · works offline after loading · no data stored server-side</div>
+        </main>
+    </div>
+
+    <script>
+        "use strict";
+
+        /* =========================================================
+           CORE MATH
+           ========================================================= */
+
+        const EPS = 1e-12;
+
+        function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+        function isInteger(v) { return Number.isInteger(v); }
+
+        function logGamma(z) {
+            const g = 7;
+            const p = [
+                0.99999999999980993,
+                676.5203681218851,
+                -1259.1392167224028,
+                771.32342877765313,
+                -176.61502916214059,
+                12.507343278686905,
+                -0.13857109526572012,
+                9.984369578019572e-6,
+                1.5056327351493116e-7
+            ];
+            if (z < 0.5) return Math.log(Math.PI) - Math.log(Math.sin(Math.PI * z)) - logGamma(1 - z);
+            z -= 1;
+            let x = p[0];
+            for (let i = 1; i < p.length; i++) x += p[i] / (z + i);
+            const t = z + g + 0.5;
+            return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);
+        }
+
+        function logCombination(n, k) {
+            if (k < 0 || k > n) return -Infinity;
+            if (k === 0 || k === n) return 0;
+            return logGamma(n + 1) - logGamma(k + 1) - logGamma(n - k + 1);
+        }
+
+        function combination(n, k) {
+            if (k < 0 || k > n) return 0;
+            return Math.exp(logCombination(n, k));
+        }
+
+        function normalizeConfig(c) {
+            return { N: Math.trunc(c.N), K: Math.trunc(c.K), n: Math.trunc(c.n) };
+        }
+
+        function validateConfig(c) {
+            const { N, K, n } = normalizeConfig(c);
+            const errors = [];
+            if (!Number.isFinite(N) || !Number.isFinite(K) || !Number.isFinite(n)) errors.push("All parameters must be valid numbers.");
+            if (!isInteger(N) || !isInteger(K) || !isInteger(n)) errors.push("Deck, success count and sample must be whole numbers.");
+            if (N < 1) errors.push("Population size must be at least 1.");
+            if (K < 0 || K > N) errors.push("Favorable count must be between 0 and the population size.");
+            if (n < 0 || n > N) errors.push("Sample size cannot exceed the population size.");
+            return errors;
+        }
+
+        function hypergeometricExact(c, k) {
+            const cfg = normalizeConfig(c);
+            const errors = validateConfig(cfg);
+            if (errors.length) return { value: NaN, errors };
+            const { N, K, n } = cfg;
+            const lo = Math.max(0, n - (N - K));
+            const hi = Math.min(n, K);
+            if (k < lo || k > hi) return { value: 0, errors: [] };
+            const logP =
+                logCombination(K, k) +
+                logCombination(N - K, n - k) -
+                logCombination(N, n);
+            return { value: clamp(Math.exp(logP), 0, 1), errors: [] };
+        }
+
+        function distribution(c) {
+            const cfg = normalizeConfig(c);
+            const errors = validateConfig(cfg);
+            if (errors.length) return { items: [], errors };
+            const { N, K, n } = cfg;
+            const lo = Math.max(0, n - (N - K));
+            const hi = Math.min(n, K);
+            const items = [];
+            let total = 0;
+            for (let k = lo; k <= hi; k++) {
+                const { value } = hypergeometricExact(cfg, k);
+                items.push({ x: k, p: value });
+                total += value;
+            }
+            items.forEach(d => d.p /= total || 1);
+            return { items, errors: [] };
+        }
+
+        function probabilityFor(c, target) {
+            const dist = distribution(c);
+            if (dist.errors.length) return { value: NaN, errors: dist.errors };
+            let value = 0;
+            for (const d of dist.items) {
+                let ok = false;
+                if (target.type === "exactly") ok = d.x === target.value;
+                if (target.type === "atLeast") ok = d.x >= target.value;
+                if (target.type === "atMost") ok = d.x <= target.value;
+                if (target.type === "range") ok = d.x >= target.min && d.x <= target.max;
+                if (ok) value += d.p;
+            }
+            return { value: clamp(value, 0, 1), errors: [] };
+        }
+
+        function stats(c) {
+            const { N, K, n } = normalizeConfig(c);
+            const mean = n * (K / N);
+            const variance = n * (K / N) * (1 - K / N) * ((N - n) / (N - 1 || 1));
+            const sd = Math.sqrt(Math.max(0, variance));
+            return { mean, variance, sd };
+        }
+
+        /* =========================================================
+           APP STATE
+           ========================================================= */
+
+        const DEFAULT = {
+            domain: "magic",
+            mode: "lands",
+            format: "modern",
+            N: 60,
+            K: 24,
+            n: 7,
+            targetType: "atLeast",
+            targetValue: 2,
+            targetMin: 2,
+            targetMax: 4,
+            turns: 8,
+            onDraw: false,
+            cardsPerTurn: 1,
+            categories: [
+                { name: "Lands", count: 24 },
+                { name: "Interaction", count: 10 },
+                { name: "Threats", count: 12 },
+                { name: "Ramp", count: 6 },
+                { name: "Other", count: 8 }
+            ],
+            desiredProbability: 0.90,
+            optimizeType: "lands",
+            compareRange: 3,
+            searchMin: 0,
+            searchMax: 40
+        };
+
+        const state = structuredClone(DEFAULT);
+        let lastResult = null;
+        let prevMode = state.mode;
+        let prevDomain = state.domain;
+
+        const $ = id => document.getElementById(id);
+
+        function fmtPct(x, digits = 1) {
+            if (!Number.isFinite(x)) return "—";
+            const pct = x * 100;
+            if (Math.abs(pct - 100) < 1e-9) return "100%";
+            if (Math.abs(pct) < 1e-9) return "0%";
+            return pct.toFixed(digits) + "%";
+        }
+
+        function fmtNum(x, digits = 2) {
+            if (!Number.isFinite(x)) return "—";
+            return x.toFixed(digits);
+        }
+
+        function sanitizeInt(v, fallback = 0) {
+            const n = Number(v);
+            return Number.isFinite(n) ? Math.trunc(n) : fallback;
+        }
+
+        /* =========================================================
+           MAGIC PRESETS
+           ========================================================= */
+
+        const PRESETS = {
+            modern: { name: "60-card", N: 60, n: 7, K: 24, format: "modern" },
+            commander: { name: "Commander", N: 99, n: 7, K: 36, format: "commander" },
+            limited: { name: "Limited", N: 40, n: 7, K: 17, format: "limited" },
+            dandan: { name: "Dandân 80", N: 80, n: 7, K: 30, format: "dandan" },
+            dandan100: { name: "Dandân 100", N: 100, n: 7, K: 38, format: "dandan100" }
+        };
+
+        function applyPreset(key) {
+            const p = PRESETS[key];
+            if (!p) return;
+            Object.assign(state, p);
+            state.domain = "magic";
+            state.mode = "lands";
+            state.format = p.format;
+            renderAll();
+        }
+
+        /* =========================================================
+           UI
+           ========================================================= */
+
+        function setActiveNav() {
+            document.querySelectorAll("#nav button").forEach(b => {
+                b.classList.toggle("active", b.dataset.mode === state.mode);
+            });
+            document.querySelectorAll("#domainSwitch button").forEach(b => {
+                b.classList.toggle("active", b.dataset.domain === state.domain);
+            });
+        }
+
+        function modeMeta() {
+            if (state.domain === "general") {
+                return {
+                    title: "General · Hypergeometric Calculator",
+                    eyebrow: "PROBABILITY LAB",
+                    question: "What is the probability of drawing a given number of favorable items?",
+                    text: "Use the same exact engine for cards, urns, quality control, sampling or any finite population problem without replacement."
+                };
+            }
+            const map = {
+                lands: {
+                    title: "Magic · Land Calculator",
+                    eyebrow: "MAGIC · LAND ODDS",
+                    question: "How likely is your opening hand to contain enough lands?",
+                    text: "Set your deck size, land count, cards seen and target. Every result updates instantly as you adjust any field."
+                },
+                cards: {
+                    title: "Magic · Card Odds",
+                    eyebrow: "MAGIC · CARD ODDS",
+                    question: "What are your odds of seeing one or more copies?",
+                    text: "Choose the number of copies and cards seen. Then explore exact, cumulative and turn-by-turn odds."
+                },
+                timeline: {
+                    title: "Magic · Turn Timeline",
+                    eyebrow: "MAGIC · TIMELINE",
+                    question: "How does the chance change as you see more cards?",
+                    text: "Compare the same target from opening hand through later turns, on the play or on the draw."
+                },
+                optimize: {
+                    title: "Magic · Optimizer",
+                    eyebrow: "MAGIC · INVERSE PROBABILITY",
+                    question: "How many lands or copies do you need to hit your target probability?",
+                    text: "Pick a probability target and let the browser search the smallest count that satisfies it within your chosen bounds."
+                },
+                compare: {
+                    title: "Magic · Scenario Compare",
+                    eyebrow: "MAGIC · WHAT IF?",
+                    question: "What changes if you add or remove a few lands or copies?",
+                    text: "Compare nearby deck configurations without leaving your current scenario, with instant recalculation."
+                },
+                custom: {
+                    title: "Magic · Custom Probability",
+                    eyebrow: "MAGIC · CUSTOM",
+                    question: "Build your own probability scenario.",
+                    text: "Use the general hypergeometric engine with Magic-friendly defaults and fully adjustable parameters."
+                }
+            };
+            return map[state.mode] || map.lands;
+        }
+
+        function renderControls() {
+            const c = $("controls");
+            if (state.domain === "general") return renderGeneralControls(c);
+            if (state.mode === "optimize") return renderOptimizeControls(c);
+            if (state.mode === "compare") return renderCompareControls(c);
+            if (state.mode === "custom") return renderCustomControls(c);
+            return renderMagicControls(c);
+        }
+
+        function fieldNumber(id, label, value, min, max, step = 1) {
+            return `
+        <div class="field">
+          <label><span>${label}</span><span id="${id}_display">${value}</span></label>
+          <div class="stepper">
+            <button type="button" data-step="-${step}" data-target="${id}">−</button>
+            <input id="${id}" type="number" value="${value}" min="${min}" max="${max}" step="${step}">
+            <button type="button" data-step="${step}" data-target="${id}">+</button>
+          </div>
+        </div>`;
+        }
+
+        function targetControls() {
+            return `
+        <div class="field">
+          <label><span>Question</span><span>target condition</span></label>
+          <select id="targetType">
+            <option value="atLeast" ${state.targetType === "atLeast" ? "selected" : ""}>At least</option>
+            <option value="atMost" ${state.targetType === "atMost" ? "selected" : ""}>At most</option>
+            <option value="exactly" ${state.targetType === "exactly" ? "selected" : ""}>Exactly</option>
+            <option value="range" ${state.targetType === "range" ? "selected" : ""}>Between</option>
+          </select>
+        </div>
+        <div class="field" id="targetValueWrap">
+          <label><span id="targetLabel">Successes required</span><span id="targetValue_display">${state.targetValue}</span></label>
+          <div class="stepper">
+            <button type="button" data-step="-1" data-target="targetValue">−</button>
+            <input id="targetValue" type="number" value="${state.targetValue}" min="0" step="1">
+            <button type="button" data-step="1" data-target="targetValue">+</button>
+          </div>
+        </div>
+        <div class="field hidden" id="rangeWrap">
+          <label><span>Minimum</span><span id="targetMin_display">${state.targetMin}</span></label>
+          <input id="targetMin" type="number" value="${state.targetMin}" min="0" step="1">
+          <label style="margin-top:7px"><span>Maximum</span><span id="targetMax_display">${state.targetMax}</span></label>
+          <input id="targetMax" type="number" value="${state.targetMax}" min="0" step="1">
+        </div>`;
+        }
+
+        function commonFormatControls() {
+            return `
+        <div class="section-head"><h4>Deck setup</h4><span class="badge">${state.format}</span></div>
+        <div class="field">
+          <label><span>Preset</span><span>Magic format</span></label>
+          <select id="format">
+            <option value="modern" ${state.format === "modern" ? "selected" : ""}>60-card</option>
+            <option value="commander" ${state.format === "commander" ? "selected" : ""}>Commander (99)</option>
+            <option value="limited" ${state.format === "limited" ? "selected" : ""}>Limited (40)</option>
+            <option value="dandan" ${state.format === "dandan" ? "selected" : ""}>Dandân (80)</option>
+            <option value="dandan100" ${state.format === "dandan100" ? "selected" : ""}>Dandân (100)</option>
+            <option value="custom" ${state.format === "custom" ? "selected" : ""}>Custom</option>
+          </select>
+        </div>`;
+        }
+
+        function renderMagicControls(c) {
+            c.innerHTML = `
+        ${commonFormatControls()}
+        ${fieldNumber("N", "Deck size", state.N, 1, 100000)}
+        ${fieldNumber("K", state.mode === "cards" ? "Copies" : "Lands", state.K, 0, state.N)}
+        ${fieldNumber("n", "Cards seen", state.n, 0, state.N)}
+        ${targetControls()}
+        <div class="field">
+          <label><span>Turn horizon</span><span id="turns_display">${state.turns}</span></label>
+          <input id="turns" class="range" type="range" value="${state.turns}" min="1" max="20">
+        </div>
+        <div class="field">
+          <label><span>Draw step</span><span>${state.onDraw ? "On the draw" : "On the play"}</span></label>
+          <div class="segmented">
+            <button class="${!state.onDraw ? "active" : ""}" data-draw="false">Play</button>
+            <button class="${state.onDraw ? "active" : ""}" data-draw="true">Draw</button>
+          </div>
+        </div>
+        <div id="dynamicNotice"></div>
+      `;
+            bindInputs();
+        }
+
+        function renderGeneralControls(c) {
+            c.innerHTML = `
+        <div class="section-head"><h4>Hypergeometric setup</h4><span class="badge">GENERAL</span></div>
+        ${fieldNumber("N", "Population size", state.N, 1, 1000000)}
+        ${fieldNumber("K", "Favorable items", state.K, 0, state.N)}
+        ${fieldNumber("n", "Sample size", state.n, 0, state.N)}
+        ${targetControls()}
+        <div class="field">
+          <label><span>Sample horizon</span><span id="turns_display">${state.turns}</span></label>
+          <input id="turns" class="range" type="range" value="${state.turns}" min="1" max="20">
+        </div>
+        <div id="dynamicNotice"></div>
+      `;
+            bindInputs();
+        }
+
+        function renderOptimizeControls(c) {
+            const isCards = state.optimizeType === "cards";
+            c.innerHTML = `
+        <div class="section-head"><h4>Inverse calculation</h4><span class="badge">SEARCH</span></div>
+        <div class="field">
+          <label><span>Optimize</span><span>variable</span></label>
+          <select id="optimizeType">
+            <option value="lands" ${!isCards ? "selected" : ""}>Number of lands / successes</option>
+            <option value="cards" ${isCards ? "selected" : ""}>Number of copies / successes</option>
+          </select>
+        </div>
+        ${fieldNumber("N", "Deck / population size", state.N, 1, 100000)}
+        ${fieldNumber("n", "Cards / items seen", state.n, 0, state.N)}
+        ${targetControls()}
+        <div class="field">
+          <label><span>Desired probability</span><span id="desiredPct">${Math.round((state.desiredProbability || .90) * 100)}%</span></label>
+          <input id="desiredProbability" class="range" type="range" min="0.01" max="0.999" step="0.001" value="${state.desiredProbability || .90}">
+        </div>
+        <div class="field">
+          <label><span>Search bounds</span><span>${state.searchMin || 0}–${state.searchMax || 40}</span></label>
+          <div class="input-row">
+            <input id="searchMin" type="number" value="${state.searchMin || 0}" min="0">
+            <input id="searchMax" type="number" value="${state.searchMax || 40}" min="0">
+          </div>
+        </div>
+        <div id="dynamicNotice"></div>
+      `;
+            bindInputs();
+        }
+
+        function renderCompareControls(c) {
+            c.innerHTML = `
+        <div class="section-head"><h4>Scenario comparison</h4><span class="badge">WHAT IF?</span></div>
+        ${fieldNumber("N", "Deck size", state.N, 1, 100000)}
+        ${fieldNumber("K", "Current lands / copies", state.K, 0, state.N)}
+        ${fieldNumber("n", "Cards seen", state.n, 0, state.N)}
+        ${targetControls()}
+        <div class="field">
+          <label><span>Comparison range</span><span id="compareRange_display">±${state.compareRange || 3}</span></label>
+          <input id="compareRange" class="range" type="range" value="${state.compareRange || 3}" min="1" max="10">
+        </div>
+        <div id="dynamicNotice"></div>
+      `;
+            bindInputs();
+        }
+
+        function renderCustomControls(c) {
+            c.innerHTML = `
+        <div class="section-head"><h4>Custom scenario</h4><span class="badge">FLEXIBLE</span></div>
+        ${fieldNumber("N", "Population / deck", state.N, 1, 1000000)}
+        ${fieldNumber("K", "Successes / copies", state.K, 0, state.N)}
+        ${fieldNumber("n", "Sample / cards seen", state.n, 0, state.N)}
+        ${targetControls()}
+        <div class="notice">Custom single-category hypergeometric calculation. All parameters are fully adjustable — perfect for any finite-population problem without replacement.</div>
+        <div id="dynamicNotice"></div>
+      `;
+            bindInputs();
+        }
+
+        function bindInputs() {
+            ["N", "K", "n", "targetValue", "targetMin", "targetMax", "turns", "compareRange", "searchMin", "searchMax"].forEach(id => {
+                const el = $(id);
+                if (!el) return;
+                el.addEventListener("input", () => {
+                    const v = sanitizeInt(el.value, 0);
+                    if (id === "N") state.N = Math.max(1, v);
+                    else if (id === "K") state.K = Math.max(0, v);
+                    else if (id === "n") state.n = Math.max(0, v);
+                    else if (id === "targetValue") state.targetValue = Math.max(0, v);
+                    else if (id === "targetMin") state.targetMin = Math.max(0, v);
+                    else if (id === "targetMax") state.targetMax = Math.max(0, v);
+                    else if (id === "turns") state.turns = clamp(v, 1, 20);
+                    else if (id === "compareRange") state.compareRange = clamp(v, 1, 10);
+                    else if (id === "searchMin") state.searchMin = Math.max(0, v);
+                    else if (id === "searchMax") state.searchMax = Math.max(0, v);
+                    // Actualizar el span de visualización
+                    const display = $(id + "_display");
+                    if (display) display.textContent = state[id] !== undefined ? state[id] : v;
+                    renderAll(false);
+                });
+            });
+
+            document.querySelectorAll("[data-step]").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const id = btn.dataset.target,
+                        el = $(id);
+                    if (!el) return;
+                    el.value = sanitizeInt(el.value, 0) + sanitizeInt(btn.dataset.step, 1);
+                    el.dispatchEvent(new Event("input", { bubbles: true }));
+                });
+            });
+
+            const format = $("format");
+            if (format) format.addEventListener("change", () => {
+                const p = PRESETS[format.value];
+                state.format = format.value;
+                state.domain = "magic";
+                if (p) {
+                    state.N = p.N;
+                    state.n = p.n;
+                    state.K = p.K;
+                    state.format = p.format;
+                } else {
+                    state.N = 60;
+                }
+                renderAll();
+            });
+
+            const targetType = $("targetType");
+            if (targetType) targetType.addEventListener("change", () => {
+                state.targetType = targetType.value;
+                renderAll();
+            });
+
+            const drawButtons = document.querySelectorAll("[data-draw]");
+            drawButtons.forEach(b => b.addEventListener("click", () => {
+                state.onDraw = b.dataset.draw === "true";
+                renderAll(); // Reconstruir para actualizar clases
+            }));
+
+            const desired = $("desiredProbability");
+            if (desired) desired.addEventListener("input", () => { state.desiredProbability = Number(desired.value);
+                renderAll(false) });
+
+            const optimize = $("optimizeType");
+            if (optimize) optimize.addEventListener("change", () => { state.optimizeType = optimize.value;
+                renderAll() });
+        }
+
+        /* =========================================================
+           CALCULATION
+           ========================================================= */
+
+        function currentTarget() {
+            if (state.targetType === "range") return { type: "range", min: state.targetMin, max: state.targetMax };
+            return { type: state.targetType, value: state.targetValue };
+        }
+
+        function cardsSeenAtTurn(turn) {
+            if (turn === 0) return state.n;
+            return state.n + turn + (state.onDraw ? 1 : 0);
+        }
+
+        function mainProbability() {
+            return probabilityFor({ N: state.N, K: state.K, n: state.n }, currentTarget());
+        }
+
+        function optimizationResult() {
+            const target = currentTarget();
+            const desired = state.desiredProbability || .90;
+            let best = null;
+            const min = Math.max(0, state.searchMin || 0);
+            const max = Math.min(state.N, state.searchMax || 40);
+            const rows = [];
+            for (let k = min; k <= max; k++) {
+                const p = probabilityFor({ N: state.N, K: k, n: state.n }, target).value;
+                rows.push({ k, p });
+                if (best === null && Number.isFinite(p) && p >= desired) best = { k, p };
+            }
+            return { best, rows, desired };
+        }
+
+        /* =========================================================
+           RENDER RESULT
+           ========================================================= */
+
+        function targetLabel(target) {
+            if (target.type === "atLeast") return `${target.value}+`;
+            if (target.type === "atMost") return `≤ ${target.value}`;
+            if (target.type === "exactly") return `exactly ${target.value}`;
+            return `${target.min}–${target.max}`;
+        }
+
+        function readableQuestion() {
+            if (state.domain === "general") return `${targetLabel(currentTarget())} favorable items`;
+            if (state.mode === "cards") return `${targetLabel(currentTarget())} copies`;
+            return `${targetLabel(currentTarget())} lands`;
+        }
+
+        function calculateMain() {
+            if (state.mode === "optimize") {
+                return optimizationResult();
+            }
+            return mainProbability();
+        }
+
+        function renderResult() {
+            const meta = modeMeta();
+            $("modeTitle").textContent = meta.title;
+            $("questionEyebrow").textContent = meta.eyebrow;
+            $("questionTitle").textContent = meta.question;
+            $("questionText").textContent = meta.text;
+            $("questionEyebrow").style.opacity = 1;
+
+            const target = currentTarget();
+            let result;
+            if (state.mode === "optimize") {
+                const opt = optimizationResult();
+                $("resultLabel").textContent = `Minimum count to reach ${fmtPct(opt.desired, 0)}`;
+                $("resultValue").textContent = opt.best ? String(opt.best.k) : "—";
+                $("resultContext").textContent = opt.best ?
+                    `${readableQuestion()} · ${fmtPct(opt.best.p)} achieved` :
+                    "No value in the current search range reaches the target.";
+                $("resultDelta").textContent = opt.best ?
+                    `Target: ${fmtPct(opt.desired)} · exact search · ${opt.rows.length} values tested` :
+                    "";
+                lastResult = opt;
+                return;
+            }
+            result = mainProbability();
+            lastResult = result;
+            if (result.errors.length) {
+                $("resultLabel").textContent = "Configuration error";
+                $("resultValue").textContent = "!";
+                $("resultContext").innerHTML = `<span class="error">${result.errors.join(" ")}</span>`;
+                $("resultDelta").textContent = "";
+                return;
+            }
+            $("resultLabel").textContent = `Chance of ${readableQuestion()}`;
+            $("resultValue").textContent = fmtPct(result.value);
+            const thing = state.domain === "general" ? "items" : state.mode === "cards" ? "copies" : "lands";
+            $("resultContext").textContent = `${state.K} ${thing} · ${state.N} total · ${state.n} cards/items seen`;
+            $("resultDelta").textContent = "";
+        }
+
+        /* =========================================================
+           CHARTS
+           ========================================================= */
+
+        function renderDistribution() {
+            const wrap = $("distributionChart");
+            const dist = distribution({ N: state.N, K: state.K, n: state.n });
+            if (dist.errors.length) { wrap.innerHTML = ""; return; }
+            const W = 900, H = 310, P = { l: 46, r: 20, t: 18, b: 34 };
+            const iw = W - P.l - P.r, ih = H - P.t - P.b;
+            const max = Math.max(...dist.items.map(d => d.p), .0001);
+            const bw = iw / dist.items.length;
+            const target = currentTarget();
+            const xIsTarget = d => {
+                if (target.type === "exactly") return d.x === target.value;
+                if (target.type === "atLeast") return d.x >= target.value;
+                if (target.type === "atMost") return d.x <= target.value;
+                return d.x >= target.min && d.x <= target.max;
+            };
+            let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Probability distribution chart">`;
+            [0, .25, .5, .75, 1].forEach(r => {
+                const y = P.t + ih * (1 - r);
+                svg += `<line class="gridline" x1="${P.l}" y1="${y}" x2="${W-P.r}" y2="${y}"/>`;
+                svg += `<text class="axis-text" x="${P.l-8}" y="${y+4}" text-anchor="end">${Math.round(r*max*100)}%</text>`;
+            });
+            svg += `<line class="axis" x1="${P.l}" y1="${P.t+ih}" x2="${W-P.r}" y2="${P.t+ih}"/>`;
+            dist.items.forEach((d, i) => {
+                const h = ih * (d.p / max);
+                const x = P.l + i * bw + 2;
+                const y = P.t + ih - h;
+                const w = Math.max(2, bw - 4);
+                const active = xIsTarget(d);
+                svg += `<rect class="bar ${active?"active":""}" x="${x}" y="${y}" width="${w}" height="${h}" rx="0">
+              <title>${d.x}: ${fmtPct(d.p,2)}</title></rect>`;
+                if (dist.items.length <= 18) {
+                    svg += `<text class="axis-text" x="${x+w/2}" y="${H-12}" text-anchor="middle">${d.x}</text>`;
+                }
+            });
+            svg += `</svg>`;
+            wrap.innerHTML = svg;
+        }
+
+        function renderTimeline() {
+            const section = $("timelineSection");
+            if (state.mode === "compare" || state.mode === "optimize") {
+                section.classList.add("hidden");
+                return;
+            }
+            section.classList.remove("hidden");
+            const pts = [];
+            const target = currentTarget();
+            for (let turn = 0; turn <= state.turns; turn++) {
+                const seen = Math.min(state.N, cardsSeenAtTurn(turn));
+                const p = probabilityFor({ N: state.N, K: state.K, n: seen }, target);
+                pts.push({ turn, seen, p: p.value });
+            }
+            const wrap = $("timelineChart");
+            const W = Math.max(900, state.turns * 60 + 150);
+            const H = 260, P = { l: 46, r: 20, t: 20, b: 34 }, iw = W - P.l - P.r, ih = H - P.t - P.b;
+            const vals = pts.map(x => x.p), max = Math.max(.05, ...vals, 1);
+            let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Probability over turns" style="width:${W}px; max-width:none; display:block;">`;
+            [0, .25, .5, .75, 1].forEach(r => {
+                const y = P.t + ih * (1 - r);
+                svg += `<line class="gridline" x1="${P.l}" y1="${y}" x2="${W-P.r}" y2="${y}"/>`;
+                svg += `<text class="axis-text" x="${P.l-8}" y="${y+4}" text-anchor="end">${Math.round(r*100)}%</text>`;
+            });
+            const points = pts.map((d, i) => {
+                const x = P.l + (iw * Math.max(0, i) / (Math.max(1, pts.length - 1)));
+                const y = P.t + ih * (1 - d.p);
+                return `${x},${y}`;
+            }).join(" ");
+            svg += `<polyline fill="none" stroke="#3a86ff" stroke-width="3" points="${points}"/>`;
+            pts.forEach((d, i) => {
+                const x = P.l + (iw * Math.max(0, i) / (Math.max(1, pts.length - 1)));
+                const y = P.t + ih * (1 - d.p);
+                svg += `<circle cx="${x}" cy="${y}" r="5" fill="#ff006e"><title>Turn ${d.turn}: ${fmtPct(d.p)} · ${d.seen} cards</title></circle>`;
+                svg += `<text class="axis-text" x="${x}" y="${H-12}" text-anchor="middle">${d.turn===0?"Opening":"T"+d.turn}</text>`;
+            });
+            svg += `</svg>`;
+            wrap.innerHTML = svg;
+
+            const scrollContainer = $("timelineChartScroll");
+            scrollContainer.style.overflowX = W > 900 ? 'auto' : 'hidden';
+            scrollContainer.style.cursor = W > 900 ? 'grab' : 'default';
+
+            // Ahora con la clase timeline-chart-scroll en timelineCards, se maneja el scroll automáticamente
+            $("timelineCards").innerHTML = pts.map(d => `
+          <div class="timeline-item">
+            <div class="turn">${d.turn===0?"Opening":"Turn "+d.turn}</div>
+            <strong>${fmtPct(d.p)}</strong>
+            <span>${d.seen} cards seen</span>
+          </div>
+        `).join("");
+        }
+
+        function renderWhatIf() {
+            const wrap = $("whatIf");
+            if (state.mode === "optimize") {
+                wrap.innerHTML = optimizationWhatIf();
+                return;
+            }
+            const r = state.mode === "compare" ? (state.compareRange || 3) : 1;
+            const rows = [];
+            for (let delta = -r; delta <= r; delta++) {
+                const k = clamp(state.K + delta, 0, state.N);
+                const p = probabilityFor({ N: state.N, K: k, n: state.n }, currentTarget()).value;
+                rows.push({ k, delta, p });
+            }
+            wrap.innerHTML = rows.map(row => `
+          <div class="compare-card">
+            <h5>${row.delta===0?"CURRENT":row.delta>0?`+${row.delta}`:`${row.delta}`} ${state.mode==="cards"?"copies":"lands"}</h5>
+            <strong>${fmtPct(row.p)}</strong>
+            <p>${row.k} ${state.mode==="cards"?"copies":"lands"} · ${state.n} seen</p>
+          </div>
+        `).join("");
+        }
+
+        function optimizationWhatIf() {
+            const opt = optimizationResult();
+            const best = opt.best ? opt.best.k : null;
+            const rows = (opt.rows || []).filter(r => best === null || Math.abs(r.k - best) <= 2);
+            return rows.map(r => `
+          <div class="compare-card ${r.k===best?"highlight":""}">
+            <h5>${r.k===best?"TARGET REACHED":"OPTION"}</h5>
+            <strong>${fmtPct(r.p)}</strong>
+            <p>${r.k} successes · target ${fmtPct(opt.desired,0)}</p>
+          </div>
+        `).join("");
+        }
+
+        function renderStats() {
+            const s = stats({ N: state.N, K: state.K, n: state.n });
+            $("stats").innerHTML = `
+          <div class="kpi"><span>Expected successes</span><strong>${fmtNum(s.mean)}</strong></div>
+          <div class="kpi"><span>Variance</span><strong>${fmtNum(s.variance)}</strong></div>
+          <div class="kpi"><span>Std. deviation</span><strong>${fmtNum(s.sd)}</strong></div>
+          <div class="kpi"><span>Most likely outcome</span><strong>${modeOutcome()}</strong></div>
+        `;
+        }
+
+        function modeOutcome() {
+            const d = distribution({ N: state.N, K: state.K, n: state.n });
+            if (!d.items.length) return "—";
+            return String(d.items.reduce((a, b) => b.p > a.p ? b : a).x);
+        }
+
+        function renderTable() {
+            const d = distribution({ N: state.N, K: state.K, n: state.n });
+            if (d.errors.length) { $("probTable").innerHTML = ""; return; }
+            const target = currentTarget();
+            const isTarget = d0 => {
+                if (target.type === "exactly") return d0.x === target.value;
+                if (target.type === "atLeast") return d0.x >= target.value;
+                if (target.type === "atMost") return d0.x <= target.value;
+                return d0.x >= target.min && d0.x <= target.max;
+            };
+            $("probTable").innerHTML = `
+          <thead><tr><th>Successes</th><th style="text-align:right">Probability</th><th style="text-align:right">Cumulative ≥ x</th></tr></thead>
+          <tbody>
+            ${d.items.map((d0, i) => {
+              const ge = d.items.filter(x => x.x >= d0.x).reduce((a, x) => a + x.p, 0);
+              return `<tr class="${isTarget(d0) ? "highlight" : ""}">
+                <td>${d0.x}</td><td class="num">${fmtPct(d0.p, 3)}</td><td class="num">${fmtPct(ge, 3)}</td>
+              </tr>`;
+            }).join("")}
+          </tbody>`;
+        }
+
+        function renderAdvanced() {
+            const t = currentTarget();
+            let targetText = "";
+            if (t.type === "atLeast") targetText = `P(X ≥ ${t.value})`;
+            if (t.type === "atMost") targetText = `P(X ≤ ${t.value})`;
+            if (t.type === "exactly") targetText = `P(X = ${t.value})`;
+            if (t.type === "range") targetText = `P(${t.min} ≤ X ≤ ${t.max})`;
+            $("assumptions").textContent =
+                `Population N=${state.N}; favorable items K=${state.K}; sample n=${state.n}. ` +
+                `Items are sampled without replacement. Target: ${targetText}. ` +
+                `${state.domain==="magic" ? "Magic draw timing is modeled by cards seen in the timeline; mulligans and replacement effects are not included in this base calculator." : "General hypergeometric sampling with no replacement."}`;
+            $("formula").textContent = `P(X = k) = C(K,k) × C(N−K, n−k) ÷ C(N, n)\n\nTarget is evaluated by summing exact outcomes across the requested condition. All calculations are performed in real-time using Lanczos-approximated log-gamma functions for numerical stability with large populations.`;
+        }
+
+        function renderDynamicNotice() {
+            const el = $("dynamicNotice");
+            if (!el) return;
+            const errors = validateConfig({ N: state.N, K: state.K, n: state.n });
+            if (errors.length) el.innerHTML = `<div class="error">${errors.join(" ")}</div>`;
+            else if (state.domain === "magic" && state.K > state.N) el.innerHTML = `<div class="error">Your count exceeds the deck size.</div>`;
+            else el.innerHTML = "";
+        }
+
+        /* =========================================================
+           SIMULACIÓN ALEATORIA
+           ========================================================= */
+
+        function cryptoRandom() {
+            if (window.crypto && window.crypto.getRandomValues) {
+                const arr = new Uint32Array(1);
+                window.crypto.getRandomValues(arr);
+                return arr[0] / 4294967295;
+            }
+            return Math.random();
+        }
+
+        function simulateDraw() {
+            const N = state.N, K = state.K, n = Math.min(state.n, N);
+            const deck = new Array(N);
+            for (let i = 0; i < N; i++) deck[i] = i < K ? 1 : 0;
+            for (let i = N - 1; i > 0; i--) {
+                const j = Math.floor(cryptoRandom() * (i + 1));
+                [deck[i], deck[j]] = [deck[j], deck[i]];
+            }
+            let successes = 0;
+            for (let i = 0; i < n; i++) successes += deck[i];
+            const t = currentTarget();
+            let success = false;
+            if (t.type === "exactly") success = successes === t.value;
+            else if (t.type === "atLeast") success = successes >= t.value;
+            else if (t.type === "atMost") success = successes <= t.value;
+            else if (t.type === "range") success = successes >= t.min && successes <= t.max;
+            return { successes, success };
+        }
+
+        function displaySimResult(result) {
+            const el = $("simResultDisplay");
+            el.classList.remove("hidden");
+            const pTheo = probabilityFor({ N: state.N, K: state.K, n: state.n }, currentTarget());
+            const expectedMean = state.n * (state.K / state.N);
+            const expectedSd = Math.sqrt(state.n * (state.K/state.N) * (1 - state.K/state.N) * ((state.N - state.n)/(state.N - 1 || 1)));
+            const formula = `P(X ${targetLabel(currentTarget())}) = Σ C(${state.K}, k) × C(${state.N-state.K}, ${state.n}-k) / C(${state.N}, ${state.n})`;
+
+            el.innerHTML = `
+                <div style="background: var(--panel3); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px;">
+                    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                        <span style="color: var(--muted);">Random draw result:</span>
+                        <span class="case-result ${result.success ? 'true' : 'false'}">
+                            ${result.success ? 'True!' : 'False'}
+                        </span>
+                        <span style="color: var(--muted); font-size: 12px;">
+                            (${result.successes} successes out of ${state.n})
+                        </span>
+                    </div>
+                    <div style="margin-top: 8px; font-family: var(--mono); font-size: 12px; color: var(--muted);">
+                        <div>Expected value: ${fmtNum(expectedMean)} · Std. deviation: ${fmtNum(expectedSd)}</div>
+                        <div>Theoretical probability: ${fmtPct(pTheo.value, 3)}</div>
+                        <div>Formula: ${formula}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function saveCase(result) {
+            const cases = JSON.parse(localStorage.getItem("hglab-cases") || "[]");
+            const pTheo = probabilityFor({ N: state.N, K: state.K, n: state.n }, currentTarget());
+            cases.unshift({
+                title: "Case (random at time)",
+                summary: `${result.successes} successes · ${state.N} total · ${state.n} seen · Theoretical ${fmtPct(pTheo.value, 2)}`,
+                result: result.success ? "True" : "False",
+                timestamp: new Date().toLocaleTimeString()
+            });
+            localStorage.setItem("hglab-cases", JSON.stringify(cases.slice(0, 20)));
+            renderSavedSection();
+        }
+
+        /* =========================================================
+           RENDER SAVED SECTION (escenarios + casos)
+           ========================================================= */
+
+        function renderSavedSection() {
+            const scenarios = JSON.parse(localStorage.getItem("hglab-history") || "[]");
+            const cases = JSON.parse(localStorage.getItem("hglab-cases") || "[]");
+            const list = $("savedList");
+            if (!scenarios.length && !cases.length) {
+                list.innerHTML = `<div class="muted" style="font-size:12px;">No saved items yet. Use "Save scenario" or "Random" to store results.</div>`;
+                return;
+            }
+            const all = [];
+            scenarios.forEach(s => all.push({ ...s, type: 'scenario' }));
+            cases.forEach(c => all.push({ ...c, type: 'case' }));
+            all.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+            list.innerHTML = all.map(item => `
+                <div class="scenario" style="margin-bottom:4px;">
+                    <div>
+                        <strong>${escapeHtml(item.title)}</strong>
+                        <small>${escapeHtml(item.summary)} ${item.timestamp ? '· '+escapeHtml(item.timestamp) : ''}</small>
+                    </div>
+                    <div style="display:flex; gap:6px; align-items:center;">
+                        ${item.type === 'case'
+                            ? `<span class="case-result ${item.result === 'True' ? 'true' : 'false'}">${item.result}</span>`
+                            : `<span class="badge">${escapeHtml(item.result)}</span>`
+                        }
+                        <button class="iconbtn" title="Delete" data-delete-type="${item.type}" data-delete-index="${item.type === 'scenario' ? scenarios.indexOf(item) : cases.indexOf(item)}">×</button>
+                    </div>
+                </div>
+            `).join("");
+            list.querySelectorAll("[data-delete-type]").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const type = btn.dataset.deleteType;
+                    const idx = Number(btn.dataset.deleteIndex);
+                    if (type === 'scenario') {
+                        const scenarios = JSON.parse(localStorage.getItem("hglab-history") || "[]");
+                        scenarios.splice(idx, 1);
+                        localStorage.setItem("hglab-history", JSON.stringify(scenarios));
+                    } else {
+                        const cases = JSON.parse(localStorage.getItem("hglab-cases") || "[]");
+                        cases.splice(idx, 1);
+                        localStorage.setItem("hglab-cases", JSON.stringify(cases));
+                    }
+                    renderSavedSection();
+                });
+            });
+        }
+
+        function escapeHtml(s) {
+            return String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[ch]));
+        }
+
+        function saveScenario() {
+            const history = JSON.parse(localStorage.getItem("hglab-history") || "[]");
+            let result = "—";
+            if (state.mode === "optimize") {
+                const o = optimizationResult();
+                result = o.best ? String(o.best.k) : "—";
+            } else {
+                const p = mainProbability();
+                result = Number.isFinite(p.value) ? fmtPct(p.value) : "Error";
+            }
+            history.unshift({
+                title: state.mode === "lands" ? "Land scenario" : state.mode === "cards" ? "Card odds scenario" : modeMeta().title,
+                summary: `${state.K} successes · ${state.N} total · ${state.n} seen · ${targetLabel(currentTarget())}`,
+                result,
+                state: structuredClone(state),
+                timestamp: new Date().toLocaleTimeString()
+            });
+            localStorage.setItem("hglab-history", JSON.stringify(history.slice(0, 20)));
+            renderSavedSection();
+        }
+
+        function clearCases() {
+            localStorage.removeItem("hglab-cases");
+            renderSavedSection();
+            $("simResultDisplay").classList.add("hidden");
+        }
+
+        function clearScenarios() {
+            localStorage.removeItem("hglab-history");
+            renderSavedSection();
+        }
+
+        /* =========================================================
+           RENDER ALL
+           ========================================================= */
+
+        function renderAll(rebuild = true) {
+            setActiveNav();
+            if (rebuild) renderControls();
+            renderResult();
+            renderDistribution();
+            renderTimeline();
+            renderWhatIf();
+            renderStats();
+            renderTable();
+            renderAdvanced();
+            renderSavedSection();
+            renderDynamicNotice();
+
+            if (state.mode !== prevMode || state.domain !== prevDomain) {
+                const hero = $("hero");
+                if (hero) {
+                    hero.classList.add("mode-change");
+                    setTimeout(() => hero.classList.remove("mode-change"), 500);
+                }
+                prevMode = state.mode;
+                prevDomain = state.domain;
+            }
+        }
+
+        /* =========================================================
+           NAVEGACIÓN / EVENTOS
+           ========================================================= */
+
+        document.querySelectorAll("#nav button").forEach(b => {
+            b.addEventListener("click", () => {
+                state.mode = b.dataset.mode;
+                if (state.mode === "cards") {
+                    if (state.K === 24) state.K = 4;
+                    state.targetType = "atLeast";
+                    state.targetValue = 1;
+                }
+                if (state.mode === "lands") {
+                    if (state.K === 4) state.K = 24;
+                    state.targetType = "atLeast";
+                    state.targetValue = 2;
+                }
+                renderAll();
+            });
+        });
+
+        document.querySelectorAll("#domainSwitch button").forEach(b => {
+            b.addEventListener("click", () => {
+                state.domain = b.dataset.domain;
+                if (state.domain === "general") {
+                    state.mode = "custom";
+                } else {
+                    state.mode = "lands";
+                }
+                renderAll();
+            });
+        });
+
+        document.querySelectorAll("[data-preset]").forEach(b => {
+            b.addEventListener("click", () => applyPreset(b.dataset.preset));
+        });
+
+        $("resetBtn").addEventListener("click", () => {
+            Object.assign(state, structuredClone(DEFAULT));
+            renderAll();
+        });
+
+        $("saveBtn").addEventListener("click", saveScenario);
+
+        $("clearCasesBtn").addEventListener("click", clearCases);
+        $("clearScenariosBtn").addEventListener("click", clearScenarios);
+
+        $("randomBtn").addEventListener("click", () => {
+            if (validateConfig({N: state.N, K: state.K, n: state.n}).length) {
+                $("simResultDisplay").innerHTML = `<span class="error">Invalid configuration for simulation.</span>`;
+                $("simResultDisplay").classList.remove("hidden");
+                return;
+            }
+            const result = simulateDraw();
+            displaySimResult(result);
+            saveCase(result);
+        });
+
+        /* Inicialización */
+        renderAll();
+    </script>
+</body>
+</html>
